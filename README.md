@@ -45,8 +45,15 @@ target\release\rounded-windows.exe
 
 `cargo run` (modo debug) mantém o terminal aberto com as mensagens. Para ver detalhes: `set RW_DEBUG=1`.
 
+## Testes
+```
+.\testes\rodar.ps1
+```
+11 cenários automáticos (incluindo falhas e regressões), cada um com PASSOU/FALHOU. Plano completo em [TESTES.md](TESTES.md); último resultado em [testes/ultimo-resultado.md](testes/ultimo-resultado.md).
+
 ## Documentos do projeto
 - [PRD.md](PRD.md): requisitos e critérios de aceite
+- [TESTES.md](TESTES.md): cenários de teste e resultados
 - [DECISIONS.md](DECISIONS.md): decisões técnicas e motivos
 - [BUGS.md](BUGS.md): histórico de bugs
 - [AGENTS.md](AGENTS.md): instruções para agentes de IA
