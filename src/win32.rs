@@ -41,6 +41,7 @@ pub const WS_THICKFRAME: u32 = 0x0004_0000;
 pub const WS_EX_TOOLWINDOW: u32 = 0x0000_0080;
 pub const MONITOR_DEFAULTTONEAREST: u32 = 2;
 pub const RGN_ERROR: i32 = 0;
+pub const RGN_AND: i32 = 1;
 pub const DWMWA_EXTENDED_FRAME_BOUNDS: u32 = 9;
 pub const DWMWA_CLOAKED: u32 = 14;
 pub const DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2: isize = -4;
@@ -73,6 +74,8 @@ unsafe extern "system" {
 #[link(name = "gdi32")]
 unsafe extern "system" {
     pub fn CreateRoundRectRgn(x1: i32, y1: i32, x2: i32, y2: i32, w: i32, h: i32) -> HRGN;
+    pub fn CreateRectRgn(x1: i32, y1: i32, x2: i32, y2: i32) -> HRGN;
+    pub fn CombineRgn(destino: HRGN, a: HRGN, b: HRGN, modo: i32) -> i32;
     pub fn DeleteObject(obj: *mut c_void) -> BOOL;
 }
 
@@ -83,28 +86,43 @@ unsafe extern "system" {
     fn GetProcAddress(module: *mut c_void, name: *const u8) -> *mut c_void;
 }
 
-type DwmGetWindowAttributeFn = unsafe extern "system" fn(HWND, u32, *mut c_void, u32) -> HRESULT;
+pub const DWMWA_NCRENDERING_POLICY: u32 = 2;
+pub const DWMNCRP_USEWINDOWSTYLE: u32 = 0;
+pub const DWMNCRP_DISABLED: u32 = 1;
 
-/// `DwmGetWindowAttribute` vem da dwmapi.dll, que não tem biblioteca de
-/// importação no toolchain GNU; por isso carregamos em tempo de execução.
-/// Retorna um HRESULT negativo (erro) se a função não existir.
-pub unsafe fn DwmGetWindowAttribute(hwnd: HWND, attr: u32, out: *mut c_void, size: u32) -> HRESULT {
-    use std::sync::OnceLock;
-    static FUNCAO: OnceLock<usize> = OnceLock::new();
-    let endereco = *FUNCAO.get_or_init(|| {
-        let nome: Vec<u16> = "dwmapi.dll\0".encode_utf16().collect();
-        // SAFETY: strings terminadas em zero, como a API exige.
-        unsafe {
-            let dll = LoadLibraryW(nome.as_ptr());
-            if dll.is_null() { 0 } else { GetProcAddress(dll, c"DwmGetWindowAttribute".as_ptr().cast()) as usize }
-        }
-    });
+type DwmAttributeFn = unsafe extern "system" fn(HWND, u32, *mut c_void, u32) -> HRESULT;
+
+/// As funções da dwmapi.dll não têm biblioteca de importação no toolchain
+/// GNU; por isso são carregadas em tempo de execução. Retorna 0 se a
+/// função não existir.
+fn funcao_dwm(nome: &std::ffi::CStr) -> usize {
+    let dll: Vec<u16> = "dwmapi.dll\0".encode_utf16().collect();
+    // SAFETY: strings terminadas em zero, como a API exige.
+    unsafe {
+        let modulo = LoadLibraryW(dll.as_ptr());
+        if modulo.is_null() { 0 } else { GetProcAddress(modulo, nome.as_ptr().cast()) as usize }
+    }
+}
+
+unsafe fn chamar_dwm(endereco: usize, hwnd: HWND, attr: u32, dado: *mut c_void, tamanho: u32) -> HRESULT {
     if endereco == 0 {
         return -1;
     }
     // SAFETY: o endereço veio de GetProcAddress para esta assinatura.
     unsafe {
-        let f: DwmGetWindowAttributeFn = std::mem::transmute(endereco);
-        f(hwnd, attr, out, size)
+        let f: DwmAttributeFn = std::mem::transmute(endereco);
+        f(hwnd, attr, dado, tamanho)
     }
+}
+
+pub unsafe fn DwmGetWindowAttribute(hwnd: HWND, attr: u32, out: *mut c_void, size: u32) -> HRESULT {
+    static FUNCAO: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let endereco = *FUNCAO.get_or_init(|| funcao_dwm(c"DwmGetWindowAttribute"));
+    unsafe { chamar_dwm(endereco, hwnd, attr, out, size) }
+}
+
+pub unsafe fn DwmSetWindowAttribute(hwnd: HWND, attr: u32, dado: *const c_void, size: u32) -> HRESULT {
+    static FUNCAO: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let endereco = *FUNCAO.get_or_init(|| funcao_dwm(c"DwmSetWindowAttribute"));
+    unsafe { chamar_dwm(endereco, hwnd, attr, dado as *mut c_void, size) }
 }

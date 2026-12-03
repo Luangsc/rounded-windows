@@ -43,7 +43,7 @@ Eu mesmo (Windows 10 Pro, uso diário: Explorer, navegador, apps comuns).
 - Janelas continuarem alteradas depois de sair do programa.
 
 ## Limitações conhecidas (aceitas)
-- O Windows 10 não tem API de cantos arredondados. Usamos recorte de região, que deixa a borda **levemente serrilhada** e **remove a sombra** da janela.
+- O Windows 10 não tem API de cantos arredondados. Usamos recorte de região, que deixa a borda **levemente serrilhada** e **remove a sombra** da janela (a sombra do DWM é desligada de propósito, para não sobrar o contorno quadrado fora da curva).
 - Programas rodando **como administrador** só são alterados se este programa também rodar como administrador.
 - Alguns apps com desenho próprio (ex.: certos jogos, apps UWP) podem não aceitar o recorte.
 

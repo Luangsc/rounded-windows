@@ -42,5 +42,12 @@ Formato: data — decisão — motivo — alternativas descartadas.
 ## 2026-12-02 — Etiqueta nas janelas arredondadas (`SetPropW`)
 **Motivo:** reconhecer o nosso recorte mesmo depois de o programa morrer sem restaurar (ver BUGS.md).
 
+## 2026-12-02 — Desligar a moldura/sombra do DWM nas janelas arredondadas
+**Motivo:** o DWM desenhava a sombra e a borda no formato quadrado, deixando um "fantasma" fora da curva (ver BUGS.md). Ordem obrigatória: medir a moldura → desligar a sombra → aplicar o recorte. Ao restaurar, a política volta ao padrão.
+**Custo aceito:** a janela arredondada fica sem sombra (já era esperado no PRD).
+
+## 2026-12-02 — Recortar 1 px para dentro
+**Motivo:** esconder a borda reta de 1 px que o Windows 10 desenha em volta da janela e que ficaria cortada pela curva.
+
 ## 2026-12-02 — Desenvolvimento direto na branch `main` no início
 **Motivo:** repositório novo, sem histórico. Branches passam a ser usadas quando o código começar a evoluir.

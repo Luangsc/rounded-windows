@@ -155,20 +155,49 @@ pub fn arredondar(hwnd: HWND, raio: i32, cantos: Cantos) -> Result<(), &'static 
         let dpi = GetDpiForWindow(hwnd).max(96) as i32;
         let diametro = 2 * raio * dpi / 96;
 
+        // O Windows 10 desenha uma borda reta de 1 px em volta da janela.
+        // Com o canto arredondado ela fica "sobrando" nas laterais, então
+        // recortamos 1 px (ajustado ao DPI) para dentro e a escondemos.
+        let borda = (dpi / 96).max(1);
+
         // A região usa coordenadas relativas ao canto da janela.
-        let esquerda = moldura.left - janela.left;
-        let topo = moldura.top - janela.top;
-        let direita = moldura.right - janela.left;
-        let mut base = moldura.bottom - janela.top;
-        if cantos == Cantos::Superiores {
-            // Estica o retângulo arredondado para baixo da janela: os cantos
-            // de baixo ficam fora da área visível e a base sai reta.
-            base += diametro;
+        let esquerda = moldura.left - janela.left + borda;
+        let topo = moldura.top - janela.top + borda;
+        let direita = moldura.right - janela.left - borda;
+        let base = moldura.bottom - janela.top - borda;
+        // Só os cantos de cima: estica o retângulo arredondado para baixo e
+        // depois corta reto na base visível (sem invadir a borda invisível
+        // de redimensionar, que aparece como uma faixa clara).
+        let base_arredondada = match cantos {
+            Cantos::Superiores => base + diametro,
+            Cantos::Todos => base,
+        };
+
+        // O DWM continua desenhando sombra e borda no formato quadrado antigo,
+        // e elas aparecem como um "fantasma" fora da curva. Desligamos ANTES
+        // de recortar (a moldura já foi medida acima, com a sombra ligada).
+        let politica = DWMNCRP_DISABLED;
+        let hr = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_NCRENDERING_POLICY,
+            &politica as *const u32 as *const c_void,
+            size_of::<u32>() as u32,
+        );
+        if std::env::var_os("RW_DEBUG").is_some() {
+            println!("    [debug] desligar sombra: HRESULT 0x{:08X}", hr as u32);
         }
 
-        let regiao = CreateRoundRectRgn(esquerda, topo, direita + 1, base + 1, diametro, diametro);
+        // (+1: CreateRoundRectRgn deixa de fora a última linha/coluna.)
+        let regiao = CreateRoundRectRgn(esquerda, topo, direita + 1, base_arredondada + 1, diametro, diametro);
         if regiao.is_null() {
             return Err("não consegui criar a região");
+        }
+        if cantos == Cantos::Superiores {
+            let corte = CreateRectRgn(esquerda, topo, direita, base);
+            if !corte.is_null() {
+                CombineRgn(regiao, regiao, corte, RGN_AND);
+                DeleteObject(corte);
+            }
         }
         if SetWindowRgn(hwnd, regiao, 1) == 0 {
             DeleteObject(regiao);
@@ -185,6 +214,13 @@ pub fn restaurar(hwnd: HWND) {
     unsafe {
         if IsWindow(hwnd) != 0 {
             SetWindowRgn(hwnd, null_mut(), 1);
+            let politica = DWMNCRP_USEWINDOWSTYLE;
+            DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_NCRENDERING_POLICY,
+                &politica as *const u32 as *const c_void,
+                size_of::<u32>() as u32,
+            );
             RemovePropW(hwnd, etiqueta().as_ptr());
         }
     }
