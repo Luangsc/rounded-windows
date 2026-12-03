@@ -84,3 +84,13 @@ Formato: data — decisão — motivo — alternativas descartadas.
 
 ## 2026-12-02 — Desenvolvimento direto na branch `main` no início
 **Motivo:** repositório novo, sem histórico. Branches passam a ser usadas quando o código começar a evoluir.
+
+## 2026-12-02 — Publicar versões com skill + script + aprovação (`/publicar-versao`)
+**Motivo:** semana 04–05 do roadmap (dar ferramentas ao agente). O que tem resposta certa (conferir main, compilar, testar, listar commits, SHA-256) fica num script PowerShell, sem IA; a IA só escolhe o número da versão e escreve as notas; nada público acontece sem o "sim" do usuário. Detalhes e comparação antes/depois em `PUBLICAR.md`.
+**Alternativas descartadas:** GitHub Actions publicando a cada tag (mais automático, mas sem a etapa de aprovação/notas da IA, que era o objetivo da semana); a IA rodar tudo "de cabeça" (não confiável para checagens).
+
+## 2026-12-02 — Permissões do projeto só com "perguntar" e "bloquear"
+**Motivo:** a integração com o GitHub precisa de permissões restritas. `.claude/settings.json` não tem nenhuma regra "permitir": push, tag, release e merge sempre perguntam; force-push, apagar tags/releases e apagar o repositório são bloqueados.
+
+## 2026-12-02 — Versão: SemVer, começando em 0.1.0
+**Motivo:** padrão conhecido (MAIOR.MENOR.CORREÇÃO). Enquanto for `0.x`, o programa ainda pode mudar de comportamento. O número no `Cargo.toml` acompanha a tag (`v0.1.0`).

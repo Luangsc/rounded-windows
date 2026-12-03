@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(git tag *)",
+      "PowerShell(git tag *)",
+      "Bash(gh release create *)",
+      "PowerShell(gh release create *)",
+      "PowerShell(& \"C:\\Program Files\\GitHub CLI\\gh.exe\" release create *)",
+      "Bash(\"/c/Program Files/GitHub CLI/gh.exe\" release create *)",
+      "Bash(gh pr merge *)",
+      "PowerShell(gh pr merge *)",
+      "PowerShell(& \"C:\\Program Files\\GitHub CLI\\gh.exe\" pr merge *)",
+      "Bash(\"/c/Program Files/GitHub CLI/gh.exe\" pr merge *)"
+    ],
+    "deny": [
+      "Bash(git push *--force*)",
+      "PowerShell(git push *--force*)",
+      "Bash(git push * -f*)",
+      "PowerShell(git push * -f*)",
+      "Bash(git tag -d *)",
+      "PowerShell(git tag -d *)",
+      "Bash(git tag --delete *)",
+      "PowerShell(git tag --delete *)",
+      "Bash(git push *--delete*)",
+      "PowerShell(git push *--delete*)",
+      "Bash(gh release delete *)",
+      "PowerShell(gh release delete *)",
+      "PowerShell(& \"C:\\Program Files\\GitHub CLI\\gh.exe\" release delete *)",
+      "Bash(\"/c/Program Files/GitHub CLI/gh.exe\" release delete *)",
+      "Bash(gh repo delete *)",
+      "PowerShell(gh repo delete *)",
+      "PowerShell(& \"C:\\Program Files\\GitHub CLI\\gh.exe\" repo delete *)",
+      "Bash(\"/c/Program Files/GitHub CLI/gh.exe\" repo delete *)"
+    ]
+  }
+}
