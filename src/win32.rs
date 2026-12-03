@@ -46,7 +46,31 @@ pub const DWMWA_EXTENDED_FRAME_BOUNDS: u32 = 9;
 pub const DWMWA_CLOAKED: u32 = 14;
 pub const DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2: isize = -4;
 
+#[repr(C)]
+pub struct MSG {
+    pub hwnd: HWND,
+    pub message: u32,
+    pub wParam: usize,
+    pub lParam: isize,
+    pub time: u32,
+    pub pt_x: i32,
+    pub pt_y: i32,
+    pub lPrivate: u32,
+}
+
+pub const WM_QUIT: u32 = 0x0012;
+pub const GA_ROOT: u32 = 2;
+pub const OBJID_WINDOW: i32 = 0;
+pub const CHILDID_SELF: i32 = 0;
+pub const EVENT_OBJECT_DESTROY: u32 = 0x8001;
+pub const EVENT_OBJECT_LOCATIONCHANGE: u32 = 0x800B;
+pub const WINEVENT_OUTOFCONTEXT: u32 = 0x0000;
+pub const WINEVENT_SKIPOWNPROCESS: u32 = 0x0002;
+
+pub type WINEVENTPROC =
+    unsafe extern "system" fn(hook: *mut c_void, evento: u32, hwnd: HWND, objeto: i32, filho: i32, thread: u32, tempo: u32);
 pub type WNDENUMPROC = unsafe extern "system" fn(HWND, LPARAM) -> BOOL;
+pub type TIMERPROC = unsafe extern "system" fn(HWND, u32, usize, u32);
 pub type PHANDLER_ROUTINE = unsafe extern "system" fn(u32) -> BOOL;
 
 #[link(name = "user32")]
@@ -69,6 +93,23 @@ unsafe extern "system" {
     pub fn SetPropW(hwnd: HWND, name: *const u16, data: *mut c_void) -> BOOL;
     pub fn GetPropW(hwnd: HWND, name: *const u16) -> *mut c_void;
     pub fn RemovePropW(hwnd: HWND, name: *const u16) -> *mut c_void;
+    pub fn GetAncestor(hwnd: HWND, flags: u32) -> HWND;
+    pub fn SetWinEventHook(
+        evento_min: u32,
+        evento_max: u32,
+        modulo: *mut c_void,
+        callback: WINEVENTPROC,
+        processo: u32,
+        thread: u32,
+        flags: u32,
+    ) -> *mut c_void;
+    pub fn UnhookWinEvent(hook: *mut c_void) -> BOOL;
+    pub fn GetMessageW(msg: *mut MSG, hwnd: HWND, min: u32, max: u32) -> BOOL;
+    pub fn TranslateMessage(msg: *const MSG) -> BOOL;
+    pub fn DispatchMessageW(msg: *const MSG) -> isize;
+    pub fn PostThreadMessageW(thread: u32, msg: u32, wparam: usize, lparam: isize) -> BOOL;
+    pub fn SetTimer(hwnd: HWND, id: usize, ms: u32, callback: TIMERPROC) -> usize;
+    pub fn KillTimer(hwnd: HWND, id: usize) -> BOOL;
 }
 
 #[link(name = "gdi32")]
@@ -82,6 +123,7 @@ unsafe extern "system" {
 #[link(name = "kernel32")]
 unsafe extern "system" {
     pub fn SetConsoleCtrlHandler(handler: PHANDLER_ROUTINE, add: BOOL) -> BOOL;
+    pub fn GetCurrentThreadId() -> u32;
     fn LoadLibraryW(name: *const u16) -> *mut c_void;
     fn GetProcAddress(module: *mut c_void, name: *const u8) -> *mut c_void;
 }

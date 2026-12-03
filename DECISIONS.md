@@ -49,5 +49,15 @@ Formato: data — decisão — motivo — alternativas descartadas.
 ## 2026-12-02 — Recortar 1 px para dentro
 **Motivo:** esconder a borda reta de 1 px que o Windows 10 desenha em volta da janela e que ficaria cortada pela curva.
 
+## 2026-12-02 — Acompanhar janelas com `SetWinEventHook` + laço de mensagens
+**Como:** um único hook para os eventos de `EVENT_OBJECT_DESTROY` até `EVENT_OBJECT_LOCATIONCHANGE` (abrir, mostrar, mudar estado, mover/redimensionar, fechar), fora do processo das janelas (`WINEVENT_OUTOFCONTEXT`). Só janelas principais (`GetAncestor(GA_ROOT)`). O Enter é lido numa thread separada, que manda `WM_QUIT` para o laço.
+**Motivo:** reage na hora e fica parado (0 ms de CPU) quando nada acontece.
+
+## 2026-12-02 — Guardar as bordas invisíveis de cada janela
+**Motivo:** depois que a sombra do DWM é desligada, o Windows passa a informar a janela inteira como "visível", e durante animações informa valores errados. Medimos uma vez, validamos (esquerda = direita = base) e guardamos até a janela fechar.
+
+## 2026-12-02 — Limite de 5 refações em 2 s por janela
+**Motivo:** evitar o "cabo de guerra" com apps que desfazem o recorte (ver BUGS.md). Preferimos deixar uma janela sem arredondar a travar o programa.
+
 ## 2026-12-02 — Desenvolvimento direto na branch `main` no início
 **Motivo:** repositório novo, sem histórico. Branches passam a ser usadas quando o código começar a evoluir.
