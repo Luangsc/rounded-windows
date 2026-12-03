@@ -19,6 +19,13 @@ cargo build --release
 target\release\rounded-windows.exe
 ```
 
+## Opções
+```
+rounded-windows.exe            # raio 14, só os cantos de cima
+rounded-windows.exe 10         # outro raio (1 a 50)
+rounded-windows.exe --todos    # arredonda os quatro cantos
+```
+
 ## Documentos do projeto
 - [PRD.md](PRD.md): requisitos e critérios de aceite
 - [DECISIONS.md](DECISIONS.md): decisões técnicas e motivos

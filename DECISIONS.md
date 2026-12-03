@@ -35,5 +35,12 @@ Formato: data — decisão — motivo — alternativas descartadas.
 ## 2026-12-02 — Não mexer em janelas que já têm região própria
 **Motivo:** alguns apps usam formatos próprios; trocar a região deles poderia quebrar o visual. Efeito colateral: se o programa travar e deixar janelas recortadas, rodar de novo não as "conserta" (ficam como estão até serem reabertas).
 
+## 2026-12-02 — Raio padrão 14 px, só os cantos de cima
+**Motivo:** teste visual do usuário com 8, 10, 12 e 14: 14 ficou melhor (8, o valor do Windows 11, pareceu pouco no recorte serrilhado). Preferência por arredondar só em cima. Os quatro cantos continuam disponíveis com `--todos`.
+**Como funciona:** o retângulo arredondado é esticado para baixo da janela pelo tamanho do diâmetro; os cantos de baixo ficam fora da área visível.
+
+## 2026-12-02 — Etiqueta nas janelas arredondadas (`SetPropW`)
+**Motivo:** reconhecer o nosso recorte mesmo depois de o programa morrer sem restaurar (ver BUGS.md).
+
 ## 2026-12-02 — Desenvolvimento direto na branch `main` no início
 **Motivo:** repositório novo, sem histórico. Branches passam a ser usadas quando o código começar a evoluir.

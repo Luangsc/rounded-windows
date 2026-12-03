@@ -39,18 +39,24 @@ fn main() {
         SetConsoleCtrlHandler(ao_fechar, 1);
     }
 
-    // Raio opcional pelo comando: `rounded-windows.exe 12`.
-    let raio = match std::env::args().nth(1) {
-        None => janelas::RAIO_PADRAO,
-        Some(texto) => match texto.parse::<i32>() {
-            Ok(r) if (1..=50).contains(&r) => r,
-            _ => {
-                println!("Raio inválido \"{texto}\" (use um número de 1 a 50). Usando {}.", janelas::RAIO_PADRAO);
-                janelas::RAIO_PADRAO
-            }
-        },
+    // Opções pelo comando: `rounded-windows.exe 12 --todos`.
+    let mut raio = janelas::RAIO_PADRAO;
+    let mut cantos = janelas::Cantos::Superiores;
+    for texto in std::env::args().skip(1) {
+        if texto == "--todos" {
+            cantos = janelas::Cantos::Todos;
+            continue;
+        }
+        match texto.parse::<i32>() {
+            Ok(r) if (1..=50).contains(&r) => raio = r,
+            _ => println!("Opção inválida \"{texto}\". Use um raio de 1 a 50 e/ou --todos."),
+        }
+    }
+    let quais = match cantos {
+        janelas::Cantos::Superiores => "só os de cima",
+        janelas::Cantos::Todos => "os quatro",
     };
-    println!("Raio: {raio} px (a 100% de escala)\n");
+    println!("Raio: {raio} px (a 100% de escala), cantos: {quais}\n");
 
     let (mut ok, mut falhas, mut ignoradas) = (0, 0, 0);
     for hwnd in janelas::listar() {
@@ -64,7 +70,7 @@ fn main() {
             continue;
         }
         let nome = janelas::titulo(hwnd);
-        match janelas::arredondar(hwnd, raio) {
+        match janelas::arredondar(hwnd, raio, cantos) {
             Ok(()) => {
                 ok += 1;
                 ARREDONDADAS.lock().unwrap().push(hwnd as usize);

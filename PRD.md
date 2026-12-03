@@ -11,11 +11,12 @@ Eu mesmo (Windows 10 Pro, uso diário: Explorer, navegador, apps comuns).
 
 ## Entrada
 - As janelas abertas no momento e as que forem abertas depois.
-- O raio do canto (padrão: 8 px, ajustado à escala/DPI do monitor).
+- O raio do canto (padrão: 14 px, ajustado à escala/DPI do monitor).
+- Quais cantos arredondar (padrão: só os dois de cima; opção `--todos` para os quatro).
 - Uma lista de programas para ignorar (opcional).
 
 ## Saída
-- Cada janela "normal" com os 4 cantos arredondados.
+- Cada janela "normal" com os cantos de cima arredondados (ou os 4, com `--todos`).
 - O arredondamento é refeito quando a janela é aberta, movida ou redimensionada.
 - Um ícone na bandeja (perto do relógio) com: **Ligar/Desligar** e **Sair**.
 

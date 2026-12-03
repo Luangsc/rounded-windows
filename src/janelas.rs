@@ -7,8 +7,18 @@ use std::ptr::null_mut;
 
 use crate::win32::*;
 
-/// Raio do canto em pixels a 100% de escala (igual ao Windows 11).
-pub const RAIO_PADRAO: i32 = 8;
+/// Raio do canto em pixels a 100% de escala (escolhido nos testes visuais;
+/// o Windows 11 usa 8).
+pub const RAIO_PADRAO: i32 = 14;
+
+/// Quais cantos arredondar.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Cantos {
+    /// Só os dois de cima (padrão).
+    Superiores,
+    /// Os quatro.
+    Todos,
+}
 
 /// Janelas do próprio Windows que nunca devem ser recortadas.
 const CLASSES_IGNORADAS: &[&str] = &[
@@ -133,7 +143,7 @@ pub fn deve_arredondar(hwnd: HWND) -> bool {
 }
 
 /// Recorta a janela com cantos arredondados.
-pub fn arredondar(hwnd: HWND, raio: i32) -> Result<(), &'static str> {
+pub fn arredondar(hwnd: HWND, raio: i32, cantos: Cantos) -> Result<(), &'static str> {
     // SAFETY: chamadas Win32 com ponteiros válidos; a região passa a
     // pertencer ao Windows se SetWindowRgn der certo, senão apagamos.
     unsafe {
@@ -149,7 +159,12 @@ pub fn arredondar(hwnd: HWND, raio: i32) -> Result<(), &'static str> {
         let esquerda = moldura.left - janela.left;
         let topo = moldura.top - janela.top;
         let direita = moldura.right - janela.left;
-        let base = moldura.bottom - janela.top;
+        let mut base = moldura.bottom - janela.top;
+        if cantos == Cantos::Superiores {
+            // Estica o retângulo arredondado para baixo da janela: os cantos
+            // de baixo ficam fora da área visível e a base sai reta.
+            base += diametro;
+        }
 
         let regiao = CreateRoundRectRgn(esquerda, topo, direita + 1, base + 1, diametro, diametro);
         if regiao.is_null() {
