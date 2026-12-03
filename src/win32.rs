@@ -65,6 +65,9 @@ unsafe extern "system" {
     pub fn GetMonitorInfoW(monitor: HMONITOR, info: *mut MONITORINFO) -> BOOL;
     pub fn GetDpiForWindow(hwnd: HWND) -> u32;
     pub fn SetProcessDpiAwarenessContext(context: isize) -> BOOL;
+    pub fn SetPropW(hwnd: HWND, name: *const u16, data: *mut c_void) -> BOOL;
+    pub fn GetPropW(hwnd: HWND, name: *const u16) -> *mut c_void;
+    pub fn RemovePropW(hwnd: HWND, name: *const u16) -> *mut c_void;
 }
 
 #[link(name = "gdi32")]

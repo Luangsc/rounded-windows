@@ -18,6 +18,19 @@ const CLASSES_IGNORADAS: &[&str] = &[
     "WorkerW",                // área de trabalho (papel de parede)
 ];
 
+/// Nome da "etiqueta" que colocamos nas janelas que arredondamos.
+/// Ela fica na janela mesmo se o nosso programa fechar de repente, então
+/// sabemos depois que aquele recorte é nosso (e não do próprio app).
+fn etiqueta() -> Vec<u16> {
+    "RoundedWindows.Arredondada\0".encode_utf16().collect()
+}
+
+/// Esta janela foi arredondada por nós (agora ou numa execução anterior)?
+pub fn eh_nossa(hwnd: HWND) -> bool {
+    // SAFETY: nome terminado em zero; só leitura.
+    unsafe { !GetPropW(hwnd, etiqueta().as_ptr()).is_null() }
+}
+
 /// Lista todas as janelas de nível superior (as "janelas principais").
 pub fn listar() -> Vec<HWND> {
     unsafe extern "system" fn coletar(hwnd: HWND, lista: LPARAM) -> BOOL {
@@ -105,9 +118,10 @@ pub fn deve_arredondar(hwnd: HWND) -> bool {
         if escondida != 0 {
             return false;
         }
-        // Se o app já usa uma forma própria, não mexemos nela.
+        // Se o app já usa uma forma própria, não mexemos nela
+        // (a não ser que a forma seja nossa, de uma execução anterior).
         let mut caixa: RECT = zeroed();
-        if GetWindowRgnBox(hwnd, &mut caixa) != RGN_ERROR {
+        if GetWindowRgnBox(hwnd, &mut caixa) != RGN_ERROR && !eh_nossa(hwnd) {
             return false;
         }
         let mut janela: RECT = zeroed();
@@ -145,6 +159,7 @@ pub fn arredondar(hwnd: HWND, raio: i32) -> Result<(), &'static str> {
             DeleteObject(regiao);
             return Err("o Windows recusou (app rodando como administrador?)");
         }
+        SetPropW(hwnd, etiqueta().as_ptr(), 1 as *mut c_void);
     }
     Ok(())
 }
@@ -155,6 +170,7 @@ pub fn restaurar(hwnd: HWND) {
     unsafe {
         if IsWindow(hwnd) != 0 {
             SetWindowRgn(hwnd, null_mut(), 1);
+            RemovePropW(hwnd, etiqueta().as_ptr());
         }
     }
 }
