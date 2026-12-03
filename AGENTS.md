@@ -18,7 +18,9 @@ Programa de bandeja para Windows 10 que arredonda os cantos das janelas. Requisi
 
 ## Regras de trabalho
 1. Mudanças pequenas: uma funcionalidade por vez, um commit por funcionalidade.
-2. Antes de dizer "pronto", compile e mostre evidência (saída do build, teste manual descrito).
+2. Antes de dizer "pronto", compile e rode `.\testes\rodar.ps1` (todos os cenários devem passar). Mostre a evidência. Mudanças visuais ainda precisam de conferência do usuário (cenários manuais em `TESTES.md`).
+   - Bug corrigido vira cenário em `testes\rodar.ps1` (teste de regressão) e entra na tabela do `TESTES.md`.
+   - Teste novo: confira que ele FALHA com o código quebrado de propósito, não só que passa.
 3. Não adicione dependências sem registrar o motivo em `DECISIONS.md`.
 4. Toda decisão técnica nova vai em `DECISIONS.md`. Todo bug encontrado vai em `BUGS.md` (sintoma, causa, correção).
 5. Depois de cada alteração, confira se `PRD.md`, `DECISIONS.md` e `BUGS.md` ainda estão corretos.
