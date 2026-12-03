@@ -25,5 +25,29 @@ Formato: data — decisão — motivo — alternativas descartadas.
 ## 2026-12-02 — Escopo: todas as janelas normais, sem admin
 **Motivo:** cobre o uso diário. Rodar como administrador fica como opção futura.
 
+## 2026-12-02 — Sem dependências: API do Windows declarada à mão (`src/win32.rs`)
+**Motivo:** o crate `windows-sys` exige a ferramenta `dlltool` (MinGW) no alvo GNU, que não vem com o Rust. Usamos só ~20 funções, então declaramos elas direto. `DwmGetWindowAttribute` é carregada em tempo de execução (`LoadLibraryW`), porque a `dwmapi` não tem biblioteca de importação no toolchain GNU.
+**Descartado:** instalar MinGW só para ter o `dlltool`; trocar para o toolchain MSVC.
+
+## 2026-12-02 — Usar a moldura visível (`DWMWA_EXTENDED_FRAME_BOUNDS`) para o recorte
+**Motivo:** no Windows 10, `GetWindowRect` inclui uma borda invisível de ~7 px. Se o canto fosse arredondado nesse retângulo, a curva ficaria na parte invisível e nada mudaria na tela.
+
+## 2026-12-02 — Não mexer em janelas que já têm região própria
+**Motivo:** alguns apps usam formatos próprios; trocar a região deles poderia quebrar o visual. Efeito colateral: se o programa travar e deixar janelas recortadas, rodar de novo não as "conserta" (ficam como estão até serem reabertas).
+
+## 2026-12-02 — Raio padrão 14 px, só os cantos de cima
+**Motivo:** teste visual do usuário com 8, 10, 12 e 14: 14 ficou melhor (8, o valor do Windows 11, pareceu pouco no recorte serrilhado). Preferência por arredondar só em cima. Os quatro cantos continuam disponíveis com `--todos`.
+**Como funciona:** o retângulo arredondado é esticado para baixo da janela pelo tamanho do diâmetro; os cantos de baixo ficam fora da área visível.
+
+## 2026-12-02 — Etiqueta nas janelas arredondadas (`SetPropW`)
+**Motivo:** reconhecer o nosso recorte mesmo depois de o programa morrer sem restaurar (ver BUGS.md).
+
+## 2026-12-02 — Desligar a moldura/sombra do DWM nas janelas arredondadas
+**Motivo:** o DWM desenhava a sombra e a borda no formato quadrado, deixando um "fantasma" fora da curva (ver BUGS.md). Ordem obrigatória: medir a moldura → desligar a sombra → aplicar o recorte. Ao restaurar, a política volta ao padrão.
+**Custo aceito:** a janela arredondada fica sem sombra (já era esperado no PRD).
+
+## 2026-12-02 — Recortar 1 px para dentro
+**Motivo:** esconder a borda reta de 1 px que o Windows 10 desenha em volta da janela e que ficaria cortada pela curva.
+
 ## 2026-12-02 — Desenvolvimento direto na branch `main` no início
 **Motivo:** repositório novo, sem histórico. Branches passam a ser usadas quando o código começar a evoluir.

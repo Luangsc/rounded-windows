@@ -5,7 +5,8 @@ Programa de bandeja para Windows 10 que arredonda os cantos das janelas. Requisi
 
 ## Stack
 - Rust (edition 2024), toolchain `stable-x86_64-pc-windows-gnu`.
-- Crate `windows` (Microsoft) para chamar a API Win32.
+- Sem dependências externas: a API Win32 é declarada à mão em `src/win32.rs` (ver DECISIONS.md).
+- `src/janelas.rs`: regras de quais janelas arredondar, arredondar e restaurar. `src/main.rs`: fluxo do programa.
 - Binário único, sem instalador. Perfil release otimizado para tamanho (ver `Cargo.toml`).
 
 ## Comandos

@@ -2,7 +2,7 @@
 
 Programa leve para Windows 10 que deixa os cantos das janelas arredondados, no estilo do Windows 11.
 
-> **Status:** em desenvolvimento. Por enquanto só existem os documentos do projeto; o código vem nos próximos commits.
+> **Status:** MVP. Arredonda as janelas que já estão abertas e restaura tudo ao apertar Enter (ou fechar o console). Ainda não acompanha janelas novas nem tem ícone na bandeja.
 
 ## Como vai funcionar
 - Roda em segundo plano, com um ícone na bandeja (perto do relógio).
@@ -17,6 +17,13 @@ Requer [Rust](https://rustup.rs) (toolchain `stable-x86_64-pc-windows-gnu`).
 ```
 cargo build --release
 target\release\rounded-windows.exe
+```
+
+## Opções
+```
+rounded-windows.exe            # raio 14, só os cantos de cima
+rounded-windows.exe 10         # outro raio (1 a 50)
+rounded-windows.exe --todos    # arredonda os quatro cantos
 ```
 
 ## Documentos do projeto
