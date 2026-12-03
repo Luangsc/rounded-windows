@@ -2,7 +2,7 @@
 
 Programa leve para Windows 10 que deixa os cantos das janelas arredondados, no estilo do Windows 11.
 
-> **Status:** em desenvolvimento. Por enquanto só existem os documentos do projeto; o código vem nos próximos commits.
+> **Status:** MVP. Arredonda as janelas que já estão abertas e restaura tudo ao apertar Enter (ou fechar o console). Ainda não acompanha janelas novas nem tem ícone na bandeja.
 
 ## Como vai funcionar
 - Roda em segundo plano, com um ícone na bandeja (perto do relógio).

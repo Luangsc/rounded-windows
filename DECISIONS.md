@@ -25,5 +25,15 @@ Formato: data — decisão — motivo — alternativas descartadas.
 ## 2026-12-02 — Escopo: todas as janelas normais, sem admin
 **Motivo:** cobre o uso diário. Rodar como administrador fica como opção futura.
 
+## 2026-12-02 — Sem dependências: API do Windows declarada à mão (`src/win32.rs`)
+**Motivo:** o crate `windows-sys` exige a ferramenta `dlltool` (MinGW) no alvo GNU, que não vem com o Rust. Usamos só ~20 funções, então declaramos elas direto. `DwmGetWindowAttribute` é carregada em tempo de execução (`LoadLibraryW`), porque a `dwmapi` não tem biblioteca de importação no toolchain GNU.
+**Descartado:** instalar MinGW só para ter o `dlltool`; trocar para o toolchain MSVC.
+
+## 2026-12-02 — Usar a moldura visível (`DWMWA_EXTENDED_FRAME_BOUNDS`) para o recorte
+**Motivo:** no Windows 10, `GetWindowRect` inclui uma borda invisível de ~7 px. Se o canto fosse arredondado nesse retângulo, a curva ficaria na parte invisível e nada mudaria na tela.
+
+## 2026-12-02 — Não mexer em janelas que já têm região própria
+**Motivo:** alguns apps usam formatos próprios; trocar a região deles poderia quebrar o visual. Efeito colateral: se o programa travar e deixar janelas recortadas, rodar de novo não as "conserta" (ficam como estão até serem reabertas).
+
 ## 2026-12-02 — Desenvolvimento direto na branch `main` no início
 **Motivo:** repositório novo, sem histórico. Branches passam a ser usadas quando o código começar a evoluir.
