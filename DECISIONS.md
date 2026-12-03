@@ -74,5 +74,13 @@ Formato: data — decisão — motivo — alternativas descartadas.
 ## 2026-12-02 — Iniciar com o Windows pela chave `Run` do usuário
 **Motivo:** não precisa de administrador e vale só para o usuário atual. Grava o caminho do `.exe` atual; por isso o ideal é rodar de uma pasta fixa, não de `target\release` (que muda a cada compilação).
 
+## 2026-12-02 — Proteção para jogos pela classe da janela
+**Motivo:** pergunta do usuário sobre banimento em jogos online. Janelas de jogos/motores conhecidos (`RiotWindowClass`, `UnrealWindow`, `UnityWndClass`, `SDL_app`, ...) são ignoradas por completo, inclusive em modo janela; é a primeira coisa conferida.
+**Por que pela classe:** saber o nome do `.exe` exigiria abrir o processo do jogo (`OpenProcess`), exatamente o tipo de ação que anti-cheats vigiam. A classe da janela é lida sem tocar no processo.
+**Teste:** janela falsa `UnityWndClass` ignorada; janela comum de controle arredondada.
+
+## 2026-12-02 — Instalação em `%LOCALAPPDATA%\RoundedWindows` (`instalar.ps1`)
+**Motivo:** o "Iniciar com o Windows" precisa de um caminho fixo; `target\release` muda a cada compilação. O script compila, fecha a versão antiga (`--sair`), copia, ajusta o início automático (se já estava ligado ou com `-IniciarComWindows`) e abre. `-Desinstalar` desfaz tudo. Sem administrador.
+
 ## 2026-12-02 — Desenvolvimento direto na branch `main` no início
 **Motivo:** repositório novo, sem histórico. Branches passam a ser usadas quando o código começar a evoluir.
