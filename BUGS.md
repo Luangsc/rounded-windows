@@ -35,6 +35,23 @@ Formato: data — sintoma — causa — correção — como evitar de novo.
 **Causa:** o recorte era esticado para baixo da base e passava a mostrar a borda invisível de redimensionar (7 px), visível depois que a sombra foi desligada.
 **Correção:** o retângulo arredondado esticado é cortado reto na base visível (`CombineRgn` com `RGN_AND`). Medição: Discord 1294x859 → recorte 8,1 até 1286,851 (exclui 7 px invisíveis + 1 px de borda).
 
+## 2026-12-02 — Recorte do tamanho da janela inteira ao abrir/voltar do minimizado
+**Sintoma:** no teste de eventos, o Bloco de Notas recém-aberto (ou voltando do minimizado) ficava com recorte `0,0 até largura,altura`, incluindo as bordas invisíveis (traria de volta a faixa clara).
+**Causa:** durante a animação de abrir/restaurar, o DWM informa a moldura visível errada (ex.: bordas 7, 0, 7, **0**).
+**Correção:** as bordas só são aceitas se fizerem sentido (esquerda = direita = base, numa janela redimensionável); senão, tenta de novo em 200 ms (até 5 vezes). Depois de medidas, ficam guardadas até a janela fechar.
+
+## 2026-12-02 — Tema do Windows trocava o nosso recorte por um quadrado
+**Sintoma:** depois de redimensionar/restaurar, o Bloco de Notas ficava com recorte quadrado.
+**Causa:** com a sombra do DWM desligada, quem desenha a moldura das janelas comuns é o tema do Windows, e ele coloca o próprio recorte ao redimensionar. O programa só comparava o tamanho da janela e achava que estava tudo certo.
+**Correção:** comparar o recorte real (`GetWindowRgnBox`) com o esperado; se for diferente, refazer.
+
+## 2026-12-02 — Programa travado em "cabo de guerra" com o Spotify
+**Sintoma:** milhares de linhas "arredondada: Spotify" e o programa não saía com Enter.
+**Causa:** o Spotify desfaz o recorte sozinho; cada vez que desfazia, gerava um evento e o programa refazia, sem fim. O laço de mensagens ficava sempre ocupado.
+**Correção:** se o recorte de uma janela precisar ser refeito mais de 5 vezes em 2 segundos, o programa desiste dela (restaura e não mexe mais).
+**Teste de regressão:** script que desfaz o recorte do Bloco de Notas 30 vezes seguidas → programa desiste, 0 ms de CPU depois, sai com Enter.
+**Relacionado:** `println!` derruba o programa se o console fechar; trocado pela macro `diga!`, que ignora esse erro.
+
 ## 2026-12-02 — Teste: janela não arredondada (falso alarme)
 **Sintoma:** no primeiro teste o Discord não foi arredondado.
 **Causa:** ele estava minimizado naquele momento (regra correta: minimizadas são ignoradas). No segundo teste foi arredondado.

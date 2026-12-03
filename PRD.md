@@ -32,7 +32,7 @@ Eu mesmo (Windows 10 Pro, uso diário: Explorer, navegador, apps comuns).
 4. Ao maximizar, o canto fica reto. Ao restaurar, volta a ficar arredondado.
 5. Menus, tooltips, barra de tarefas e jogos em tela cheia não são alterados.
 6. **Desligar** ou **Sair** pela bandeja devolve todas as janelas ao formato original.
-7. O programa usa menos de 5 MB de RAM e praticamente 0% de CPU parado.
+7. O programa usa menos de 5 MB de memória própria (privada) e praticamente 0% de CPU parado. (Medido em 2026-12-02: 1,1 MB privada; 0–16 ms de CPU em 3 s parado.)
 8. Se o programa fechar inesperadamente, nenhuma janela fica "quebrada" (no pior caso, fica com o canto arredondado até ser redimensionada ou reaberta).
 
 ## O que conta como erro
