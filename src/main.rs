@@ -1,33 +1,37 @@
-//! Arredonda as janelas abertas e continua acompanhando: janelas novas,
-//! redimensionadas, maximizadas ou minimizadas. Enter restaura tudo e sai.
+//! Rounded Windows: cantos arredondados (estilo Windows 11) no Windows 10.
+//!
+//! Roda em segundo plano com um ícone na bandeja. Arredonda as janelas
+//! abertas e acompanha as novas (abrir, redimensionar, maximizar,
+//! minimizar). Sair pelo menu do ícone (ou `rounded-windows.exe --sair`)
+//! devolve todas as janelas ao normal.
 
-/// Igual ao `println!`, mas não derruba o programa se o console já tiver
-/// sido fechado (o `println!` entra em pânico nesse caso).
+// Na versão final (release) não abre janela de terminal. Na versão de
+// desenvolvimento (`cargo run`) o terminal continua, para ver as mensagens.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+/// Igual ao `println!`, mas não derruba o programa se não houver console
+/// (o `println!` entra em pânico nesse caso).
 macro_rules! diga {
     ($($t:tt)*) => { $crate::janelas::escrever(format_args!($($t)*)) };
 }
 
+mod bandeja;
+mod inicio;
 mod janelas;
 mod win32;
 
-use std::io::{self, BufRead};
-use std::ptr::null_mut;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::ptr::{null, null_mut};
 
 use janelas::{CONFIG, Cantos, Config};
 use win32::*;
-
-/// Ligado quando o programa está saindo: para de arredondar janelas.
-static ENCERRANDO: AtomicBool = AtomicBool::new(false);
 
 fn debug() -> bool {
     std::env::var_os("RW_DEBUG").is_some()
 }
 
-/// Chamado pelo Windows quando o usuário aperta Ctrl+C ou fecha o console.
-unsafe extern "system" fn ao_fechar(_tipo: u32) -> BOOL {
-    ENCERRANDO.store(true, Ordering::SeqCst);
-    janelas::restaurar_todas();
+/// Ctrl+C ou fechar o terminal (só existe na versão de desenvolvimento).
+unsafe extern "system" fn ao_fechar_console(_tipo: u32) -> BOOL {
+    janelas::desligar();
     0 // deixa o Windows seguir e encerrar o programa
 }
 
@@ -45,9 +49,6 @@ unsafe extern "system" fn ao_evento(
     if hwnd.is_null() || objeto != OBJID_WINDOW || filho != CHILDID_SELF {
         return;
     }
-    if ENCERRANDO.load(Ordering::SeqCst) {
-        return;
-    }
     // Só janelas principais.
     // SAFETY: só leitura.
     if unsafe { GetAncestor(hwnd, GA_ROOT) } != hwnd {
@@ -57,7 +58,7 @@ unsafe extern "system" fn ao_evento(
         janelas::esquecer(hwnd);
         return;
     }
-    let cfg = *CONFIG.get().expect("config definida no início");
+    let Some(&cfg) = CONFIG.get() else { return };
     match janelas::atualizar(hwnd, cfg) {
         Some(Ok(true)) if debug() => diga!("  [evento 0x{evento:04X}] arredondada: {}", janelas::titulo(hwnd)),
         Some(Err(motivo)) if debug() => diga!("  [evento 0x{evento:04X}] FALHOU: {} ({motivo})", janelas::titulo(hwnd)),
@@ -69,25 +70,62 @@ fn ler_config() -> Config {
     // Opções pelo comando: `rounded-windows.exe 12 --todos`.
     let mut cfg = Config { raio: janelas::RAIO_PADRAO, cantos: Cantos::Superiores };
     for texto in std::env::args().skip(1) {
-        if texto == "--todos" {
-            cfg.cantos = Cantos::Todos;
-            continue;
-        }
-        match texto.parse::<i32>() {
-            Ok(r) if (1..=50).contains(&r) => cfg.raio = r,
-            _ => diga!("Opção inválida \"{texto}\". Use um raio de 1 a 50 e/ou --todos."),
+        match texto.as_str() {
+            "--todos" => cfg.cantos = Cantos::Todos,
+            "--sair" => {}
+            _ => match texto.parse::<i32>() {
+                Ok(r) if (1..=50).contains(&r) => cfg.raio = r,
+                _ => diga!("Opção inválida \"{texto}\". Use um raio de 1 a 50, --todos ou --sair."),
+            },
         }
     }
     cfg
 }
 
+/// `--sair`: pede para a cópia que está rodando fechar (ela restaura tudo).
+fn pedir_para_sair() {
+    // SAFETY: procura a janela escondida pela classe e manda "fechar".
+    unsafe {
+        let janela = FindWindowW(texto_w(bandeja::CLASSE).as_ptr(), null());
+        if janela.is_null() {
+            diga!("O Rounded Windows não está rodando.");
+        } else {
+            PostMessageW(janela, WM_CLOSE, 0, 0);
+            diga!("Pedido para sair enviado.");
+        }
+    }
+}
+
+fn avisar(texto: &str) {
+    // SAFETY: textos terminados em zero.
+    unsafe {
+        MessageBoxW(null_mut(), texto_w(texto).as_ptr(), texto_w("Rounded Windows").as_ptr(), MB_ICONINFORMATION);
+    }
+}
+
 fn main() {
+    if std::env::args().any(|a| a == "--sair") {
+        pedir_para_sair();
+        return;
+    }
+
+    // Uma cópia só: duas brigariam pelas mesmas janelas.
+    // SAFETY: o nome é texto terminado em zero; o "mutex" vive até o fim.
+    let ja_rodando = unsafe {
+        CreateMutexW(null_mut(), 0, texto_w("RoundedWindows.Instancia").as_ptr());
+        GetLastError() == ERROR_ALREADY_EXISTS
+    };
+    if ja_rodando {
+        avisar("O Rounded Windows já está rodando.\nProcure o ícone perto do relógio.");
+        return;
+    }
+
     // SAFETY: configurações do próprio processo, antes de qualquer janela.
     unsafe {
         // Sem isso, em telas com escala (125%, 150%...) o Windows nos daria
         // tamanhos "falsos" e o recorte sairia no lugar errado.
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        SetConsoleCtrlHandler(ao_fechar, 1);
+        SetConsoleCtrlHandler(ao_fechar_console, 1);
     }
 
     let cfg = ler_config();
@@ -98,29 +136,17 @@ fn main() {
     };
     diga!("Raio: {} px (a 100% de escala), cantos: {quais}\n", cfg.raio);
 
-    // 1) Janelas que já estão abertas.
-    let (mut ok, mut aguardando, mut falhas, mut ignoradas) = (0, 0, 0, 0);
-    for hwnd in janelas::listar() {
-        match janelas::atualizar(hwnd, cfg) {
-            None => ignoradas += 1,
-            Some(Ok(true)) => {
-                ok += 1;
-                diga!("  arredondada: {}", janelas::titulo(hwnd));
-            }
-            // Bordas ainda não medidas direito; o timer tenta de novo.
-            Some(Ok(false)) => {
-                aguardando += 1;
-                diga!("  aguardando:  {}", janelas::titulo(hwnd));
-            }
-            Some(Err(motivo)) => {
-                falhas += 1;
-                diga!("  FALHOU:      {} ({motivo})", janelas::titulo(hwnd));
-            }
+    let janela_bandeja = match bandeja::criar() {
+        Ok(h) => h,
+        Err(motivo) => {
+            avisar(&format!("Não consegui criar o ícone na bandeja ({motivo})."));
+            return;
         }
-    }
-    diga!(
-        "\n{ok} arredondadas, {aguardando} aguardando, {falhas} falharam, {ignoradas} ignoradas (menus, ocultas, maximizadas...)."
-    );
+    };
+
+    // 1) Janelas que já estão abertas.
+    janelas::ligar();
+    bandeja::atualizar(janela_bandeja);
 
     // 2) Daqui pra frente: avisos do Windows (de "janela fechou" até
     //    "janela mudou de lugar/tamanho").
@@ -139,18 +165,10 @@ fn main() {
     if hook.is_null() {
         diga!("Não consegui acompanhar janelas novas; só as atuais foram arredondadas.");
     }
-    diga!("Acompanhando janelas novas. Pressione Enter para restaurar tudo e sair.");
+    diga!("Rodando. Para sair: menu do ícone na bandeja, ou rounded-windows.exe --sair");
 
-    // 3) O Enter é lido em outra thread; ela avisa o laço principal para parar.
-    // SAFETY: só lê o id da thread atual.
-    let thread_principal = unsafe { GetCurrentThreadId() };
-    std::thread::spawn(move || {
-        let _ = io::stdin().lock().read_line(&mut String::new());
-        // SAFETY: mensagem simples para a thread principal.
-        unsafe { PostThreadMessageW(thread_principal, WM_QUIT, 0, 0) };
-    });
-
-    // 4) Laço de mensagens: é por aqui que os avisos do Windows chegam.
+    // 3) Laço de mensagens: por aqui chegam os avisos do Windows e os
+    //    cliques no ícone. Termina quando a janela da bandeja é fechada.
     // SAFETY: MSG local, usado só nestas chamadas.
     unsafe {
         let mut msg: MSG = std::mem::zeroed();
@@ -160,11 +178,10 @@ fn main() {
         }
     }
 
-    ENCERRANDO.store(true, Ordering::SeqCst);
     if !hook.is_null() {
         // SAFETY: hook criado acima.
         unsafe { UnhookWinEvent(hook) };
     }
-    let total = janelas::restaurar_todas();
+    let total = janelas::desligar();
     diga!("{total} janelas restauradas.");
 }

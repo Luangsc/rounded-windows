@@ -50,7 +50,7 @@ Eu mesmo (Windows 10 Pro, uso diário: Explorer, navegador, apps comuns).
 ## Fora do escopo (por enquanto)
 - Sombra e suavização (anti-aliasing) idênticas ao Windows 11.
 - Arredondar a barra de tarefas ou menus.
-- Interface gráfica de configurações (a configuração é um arquivo de texto).
+- Interface gráfica de configurações (raio e cantos são opções na linha de comando).
 
 ## Tipo de tarefa
 Determinística: sempre a mesma regra para a mesma janela. **Não precisa de IA**; é um programa comum.

@@ -332,7 +332,7 @@ fn margens(hwnd: HWND, janela: &RECT) -> Option<RECT> {
 /// (mudou de tamanho ou alguém trocou o recorte) ou restaurar (ex.: foi
 /// maximizada). `Some(resultado)` se tentou arredondar; `None` se não devia.
 pub fn atualizar(hwnd: HWND, cfg: Config) -> Option<Result<bool, &'static str>> {
-    if desistida(hwnd) {
+    if !ativo() || desistida(hwnd) {
         return None;
     }
     if deve_arredondar(hwnd) {
@@ -466,6 +466,50 @@ pub fn esquecer(hwnd: HWND) {
     travar(&PENDENTES).retain(|p| p.0 != h);
     travar(&REFEITOS).retain(|e| e.0 != h);
     travar(&DESISTIDAS).retain(|&x| x != h);
+}
+
+// ---------- ligar / desligar ----------
+
+/// O programa está arredondando? (O menu da bandeja liga e desliga.)
+static ATIVO: AtomicBool = AtomicBool::new(false);
+
+pub fn ativo() -> bool {
+    ATIVO.load(Ordering::SeqCst)
+}
+
+/// Liga e arredonda as janelas que já estão abertas.
+pub fn ligar() {
+    ATIVO.store(true, Ordering::SeqCst);
+    let Some(&cfg) = CONFIG.get() else { return };
+    let (mut ok, mut aguardando, mut falhas, mut ignoradas) = (0, 0, 0, 0);
+    for hwnd in listar() {
+        match atualizar(hwnd, cfg) {
+            None => ignoradas += 1,
+            Some(Ok(true)) => {
+                ok += 1;
+                escrever(format_args!("  arredondada: {}", titulo(hwnd)));
+            }
+            // Bordas ainda não medidas direito; o timer tenta de novo.
+            Some(Ok(false)) => {
+                aguardando += 1;
+                escrever(format_args!("  aguardando:  {}", titulo(hwnd)));
+            }
+            Some(Err(motivo)) => {
+                falhas += 1;
+                escrever(format_args!("  FALHOU:      {} ({motivo})", titulo(hwnd)));
+            }
+        }
+    }
+    escrever(format_args!(
+        "\n{ok} arredondadas, {aguardando} aguardando, {falhas} falharam, {ignoradas} ignoradas (menus, ocultas, maximizadas...)."
+    ));
+}
+
+/// Desliga e devolve todas as janelas ao normal. Retorna quantas.
+pub fn desligar() -> usize {
+    ATIVO.store(false, Ordering::SeqCst);
+    travar(&PENDENTES).clear();
+    restaurar_todas()
 }
 
 /// Restaura todas as janelas arredondadas por esta execução.
