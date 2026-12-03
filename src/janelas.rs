@@ -31,6 +31,31 @@ const CLASSES_IGNORADAS: &[&str] = &[
     "WorkerW",                // área de trabalho (papel de parede)
 ];
 
+/// Proteção para jogos: tipos (classes) de janela de jogos e motores de
+/// jogo. Janelas assim nunca são tocadas, nem em modo janela, para não
+/// chamar atenção de anti-cheats. Reconhecemos pelo tipo da janela porque
+/// isso não exige abrir o processo do jogo (o que anti-cheats vigiam).
+const CLASSES_JOGOS: &[&str] = &[
+    "RiotWindowClass",            // League of Legends (partida)
+    "UnrealWindow",               // Unreal Engine: Valorant, Fortnite, ...
+    "LaunchUnrealUWindowsClient", // Unreal Engine 3: Rocket League, ...
+    "UnityWndClass",              // Unity: Genshin, Hollow Knight, ...
+    "Valve001",                   // Source: CS:GO antigo, TF2, ...
+    "SDL_app",                    // SDL: CS2, Dota 2, ...
+    "GLFW30",                     // GLFW: Minecraft Java, ...
+    "Respawn001",                 // Apex Legends
+    "TankWindowClass",            // Overwatch
+    "grcWindow",                  // GTA V, Red Dead Redemption 2
+    "CryENGINE",                  // CryEngine
+    "WINDOWSCLIENT",              // Roblox
+];
+
+/// É janela de jogo? Primeira coisa conferida: se for, não fazemos mais
+/// nenhuma chamada sobre ela.
+fn eh_jogo(hwnd: HWND) -> bool {
+    CLASSES_JOGOS.contains(&classe(hwnd).as_str())
+}
+
 /// Nome da "etiqueta" que colocamos nas janelas que arredondamos.
 /// Ela fica na janela mesmo se o nosso programa fechar de repente, então
 /// sabemos depois que aquele recorte é nosso (e não do próprio app).
@@ -106,6 +131,9 @@ fn tela_cheia(hwnd: HWND, janela: &RECT) -> bool {
 
 /// Regras do PRD para decidir se uma janela é "normal".
 pub fn deve_arredondar(hwnd: HWND) -> bool {
+    if eh_jogo(hwnd) {
+        return false;
+    }
     // SAFETY: só leitura de propriedades da janela.
     unsafe {
         if IsWindowVisible(hwnd) == 0 || IsIconic(hwnd) != 0 || IsZoomed(hwnd) != 0 {
@@ -332,7 +360,8 @@ fn margens(hwnd: HWND, janela: &RECT) -> Option<RECT> {
 /// (mudou de tamanho ou alguém trocou o recorte) ou restaurar (ex.: foi
 /// maximizada). `Some(resultado)` se tentou arredondar; `None` se não devia.
 pub fn atualizar(hwnd: HWND, cfg: Config) -> Option<Result<bool, &'static str>> {
-    if !ativo() || desistida(hwnd) {
+    // Jogo vem primeiro: nem a etiqueta é consultada numa janela de jogo.
+    if eh_jogo(hwnd) || !ativo() || desistida(hwnd) {
         return None;
     }
     if deve_arredondar(hwnd) {

@@ -4,8 +4,22 @@ Programa leve para Windows 10 que deixa os cantos das janelas arredondados, no e
 
 > **Status:** completo conforme o [PRD](PRD.md). Roda em segundo plano com ícone na bandeja e acompanha as janelas (abrir, redimensionar, maximizar, minimizar).
 
+## Instalar
+No PowerShell, dentro da pasta do projeto:
+
+```
+.\instalar.ps1                     # compila, instala em %LOCALAPPDATA%\RoundedWindows e abre
+.\instalar.ps1 -IniciarComWindows  # idem, e liga o início automático
+.\instalar.ps1 -Desinstalar        # remove tudo
+```
+
+Rodar o `instalar.ps1` de novo atualiza para a versão atual do código.
+
+## Jogos
+Janelas de jogos conhecidos (League of Legends, Valorant, jogos Unity/Unreal, CS2, Minecraft, ...) **nunca são tocadas**, nem em modo janela. O programa não lê memória, não injeta código e não abre processos de jogos. Mesmo assim não há garantia sobre anti-cheats: se um jogo fora da lista rodar em modo janela, desligue pelo ícone antes de jogar.
+
 ## Como usar
-Execute `rounded-windows.exe`. Um ícone aparece perto do relógio (se não aparecer, olhe nos ícones ocultos, na setinha `^`). Clique nele:
+Execute `rounded-windows.exe` (ou use o `instalar.ps1`). Um ícone aparece perto do relógio (se não aparecer, olhe nos ícones ocultos, na setinha `^`). Clique nele:
 
 - **Arredondar janelas**: liga/desliga (ícone azul = ligado, cinza = desligado).
 - **Iniciar com o Windows**: abre sozinho ao entrar no Windows.

@@ -30,7 +30,7 @@ Eu mesmo (Windows 10 Pro, uso diário: Explorer, navegador, apps comuns).
 2. Uma janela aberta depois do programa já rodando também fica arredondada.
 3. Ao redimensionar uma janela, os cantos continuam corretos (sem "cortar" o conteúdo errado).
 4. Ao maximizar, o canto fica reto. Ao restaurar, volta a ficar arredondado.
-5. Menus, tooltips, barra de tarefas e jogos em tela cheia não são alterados.
+5. Menus, tooltips, barra de tarefas e jogos não são alterados: jogos em tela cheia e também em modo janela (reconhecidos pelo tipo de janela do jogo/motor, sem abrir o processo do jogo).
 6. **Desligar** ou **Sair** pela bandeja devolve todas as janelas ao formato original.
 7. O programa usa menos de 5 MB de memória própria (privada) e praticamente 0% de CPU parado. (Medido em 2026-12-02: 1,1 MB privada; 0–16 ms de CPU em 3 s parado.)
 8. Se o programa fechar inesperadamente, nenhuma janela fica "quebrada" (no pior caso, fica com o canto arredondado até ser redimensionada ou reaberta).
@@ -46,6 +46,7 @@ Eu mesmo (Windows 10 Pro, uso diário: Explorer, navegador, apps comuns).
 - O Windows 10 não tem API de cantos arredondados. Usamos recorte de região, que deixa a borda **levemente serrilhada** e **remove a sombra** da janela (a sombra do DWM é desligada de propósito, para não sobrar o contorno quadrado fora da curva).
 - Programas rodando **como administrador** só são alterados se este programa também rodar como administrador.
 - Alguns apps com desenho próprio (ex.: certos jogos, apps UWP) podem não aceitar o recorte.
+- **Anti-cheat:** não há garantia de que nenhum anti-cheat reclame. O programa não lê/escreve memória, não injeta código e não abre processos de jogos; só muda o formato de janelas comuns, e janelas de jogos conhecidos são ignoradas por completo. Um jogo que não esteja na lista e rode em modo janela seria arredondado: nesse caso, desligue pelo ícone antes de jogar.
 
 ## Fora do escopo (por enquanto)
 - Sombra e suavização (anti-aliasing) idênticas ao Windows 11.
