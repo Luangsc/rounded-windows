@@ -51,8 +51,12 @@ target\release\rounded-windows.exe
 ```
 11 cenários automáticos (incluindo falhas e regressões), cada um com PASSOU/FALHOU. Plano completo em [TESTES.md](TESTES.md); último resultado em [testes/ultimo-resultado.md](testes/ultimo-resultado.md).
 
+## Publicar uma versão
+No Claude Code: `/publicar-versao` (ou `/publicar-versao simular` para ensaiar). O script confere tudo e roda os testes, a IA escreve as notas e só publica depois da sua aprovação. Detalhes em [PUBLICAR.md](PUBLICAR.md).
+
 ## Documentos do projeto
 - [PRD.md](PRD.md): requisitos e critérios de aceite
+- [PUBLICAR.md](PUBLICAR.md): como publicar uma versão (e antes/depois da skill)
 - [TESTES.md](TESTES.md): cenários de teste e resultados
 - [DECISIONS.md](DECISIONS.md): decisões técnicas e motivos
 - [BUGS.md](BUGS.md): histórico de bugs

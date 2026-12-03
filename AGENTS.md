@@ -27,3 +27,4 @@ Programa de bandeja para Windows 10 que arredonda os cantos das janelas. Requisi
 6. Ao sair, o programa sempre restaura as janelas (`SetWindowRgn(hwnd, NULL)`). Nunca quebre essa regra.
 7. Código `unsafe` só em volta das chamadas Win32, com comentário curto explicando.
 8. Explicações para o usuário em português, com linguagem simples (ele está aprendendo).
+9. Versões só pela skill `/publicar-versao` (ver `PUBLICAR.md`). Nunca crie tag, release ou faça push na `main` sem a aprovação do usuário na conversa. Não afrouxe `.claude/settings.json` (nada de regras "allow" para push/tag/release).
