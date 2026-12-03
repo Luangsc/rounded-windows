@@ -6,7 +6,8 @@ Programa de bandeja para Windows 10 que arredonda os cantos das janelas. Requisi
 ## Stack
 - Rust (edition 2024), toolchain `stable-x86_64-pc-windows-gnu`.
 - Sem dependências externas: a API Win32 é declarada à mão em `src/win32.rs` (ver DECISIONS.md).
-- `src/janelas.rs`: regras de quais janelas arredondar, arredondar e restaurar, estado de cada janela. `src/main.rs`: fluxo do programa, hook de eventos e laço de mensagens.
+- `src/janelas.rs`: regras de quais janelas arredondar, arredondar e restaurar, estado de cada janela, ligar/desligar. `src/main.rs`: início, instância única, hook de eventos e laço de mensagens. `src/bandeja.rs`: ícone, menu e janela escondida. `src/inicio.rs`: iniciar com o Windows (registro).
+- Release não tem console: para testes automáticos, feche com `rounded-windows.exe --sair` (não há mais "Enter para sair").
 - Depuração: `set RW_DEBUG=1` antes de rodar mostra bordas medidas, eventos e recortes refeitos.
 - Mensagens no console: use `diga!` (não `println!`, que derruba o programa se o console fechar).
 - Binário único, sem instalador. Perfil release otimizado para tamanho (ver `Cargo.toml`).

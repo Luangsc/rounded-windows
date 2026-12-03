@@ -59,5 +59,20 @@ Formato: data — decisão — motivo — alternativas descartadas.
 ## 2026-12-02 — Limite de 5 refações em 2 s por janela
 **Motivo:** evitar o "cabo de guerra" com apps que desfazem o recorte (ver BUGS.md). Preferimos deixar uma janela sem arredondar a travar o programa.
 
+## 2026-12-02 — Ícone na bandeja com janela escondida
+**Como:** uma janela que nunca aparece (classe `RoundedWindows.Bandeja`) recebe os cliques do ícone (`Shell_NotifyIconW`). Menu: Arredondar janelas (liga/desliga), Iniciar com o Windows, Sair. Recoloca o ícone se o Explorer reiniciar (`TaskbarCreated`). Ao desligar/sair do Windows (`WM_ENDSESSION`), restaura as janelas.
+
+## 2026-12-02 — Ícone desenhado no código
+**Motivo:** embutir um `.ico` exige uma ferramenta de recursos (windres/rc) que o toolchain GNU sem MinGW não tem. O ícone é desenhado pixel a pixel (4x4 amostras por pixel para suavizar a curva): azul = ligado, cinza = desligado.
+
+## 2026-12-02 — Sem console na versão release
+**Como:** `windows_subsystem = "windows"` só fora do modo debug; `cargo run` continua mostrando as mensagens. Para sair sem o menu: `rounded-windows.exe --sair` (acha a janela escondida e manda fechar). Os testes automáticos usam isso.
+
+## 2026-12-02 — Uma instância só (mutex com nome)
+**Motivo:** duas cópias brigariam pelas mesmas janelas. A segunda mostra um aviso e fecha.
+
+## 2026-12-02 — Iniciar com o Windows pela chave `Run` do usuário
+**Motivo:** não precisa de administrador e vale só para o usuário atual. Grava o caminho do `.exe` atual; por isso o ideal é rodar de uma pasta fixa, não de `target\release` (que muda a cada compilação).
+
 ## 2026-12-02 — Desenvolvimento direto na branch `main` no início
 **Motivo:** repositório novo, sem histórico. Branches passam a ser usadas quando o código começar a evoluir.
